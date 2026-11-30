@@ -363,30 +363,158 @@ const ARQ_REFS={
   "C&A":"C&A | Pato Branco Shopping | CEA-0000-SHPATOBRANCO-03 | Start de projeto"
 };
 
-/* ----- Demais disciplinas: base genérica (3 veredictos, peso 1) ----- */
-const Q1_DISC = {
-  EST: "NBR 6118, NBR 8800 e NBR 6120", HVAC:"NBR 16401 e NBR 14679",
-  ELE: "NBR 5410 e NBR 5419", EEN: "NBR 5410, NBR 14039 e norma da concessionária",
-  HID: "NBR 5626 e NBR 8160", GAS: "NBR 15526",
-  PPCI:"NBR 13714, NBR 9077, NBR 17240 e IT do Corpo de Bombeiros",
-  ARC: "NBR 12176 e boas práticas de ar comprimido"
+/* ================================================================
+   INSTALAÇÕES E ESTRUTURA — base da planilha CHECKLIST (aba CL INSTALAÇÕES)
+   Cada disciplina recebe: os itens GERAIS (iguais p/ todas) + os itens
+   ESPECÍFICOS da sua disciplina. "exceto" tira um item geral de certas disc.
+   ================================================================ */
+const qi=(lid,etapa,cat,peso,contrato,t,hint,exceto)=>({lid,etapa,cat,peso,contrato,t,hint,exceto});
+/* ----- PROCESSO (geral, peso de bloco 1) ----- */
+const INST_PROC=[
+  qi("LV1","Processo","Levantamento",2,"Todos","LV: Nomenclatura correta"),
+  qi("LV2","Processo","Levantamento",1,"Todos","LV: Carimbo correto com assinatura do responsável técnico da disciplina","Confirmar quem assina (RT da disciplina ou Sheila)"),
+  qi("LV3","Processo","Levantamento",5,"Todos","LV: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  qi("LV4","Processo","Levantamento",5,"Todos","LV: Versões de levantamento atualizadas — Página do cliente | ACC | FAST"),
+  qi("LV5","Processo","Levantamento",4,"Todos","LV: Instalações / estrutura existentes registradas com fotos (quadros, pontos de entrega, prumadas, equipamentos, elementos estruturais)"),
+  qi("LV6","Processo","Levantamento",3,"Todos","FAST: E-mail / Arquivo de entrega (Levantamento)"),
+  qi("LV7","Processo","Levantamento",5,"Todos","FAST: Preenchimento do checklist (Levantamento)"),
+  qi("LV8","Processo","Levantamento",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Levantamento)"),
+  qi("EP1","Processo","Estudo Conceitual",2,"Todos","EP: Nomenclatura correta"),
+  qi("EP2","Processo","Estudo Conceitual",1,"Todos","EP: Carimbo correto com assinatura do responsável técnico da disciplina"),
+  qi("EP3","Processo","Estudo Conceitual",5,"Todos","EP: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  qi("EP4","Processo","Estudo Conceitual",5,"Todos","EP: Versões de projetos atualizadas — Página do cliente | ACC | FAST"),
+  qi("EP5","Processo","Estudo Conceitual",4,"Todos","EP: Estimativa de carga elétrica / térmica e disponibilidade do ponto de entrega (shopping / concessionária) validadas","Não se aplica à Estrutura",["EST"]),
+  qi("EP6","Processo","Estudo Conceitual",3,"Todos","FAST: E-mail / Arquivo de entrega (Estudo Conceitual)"),
+  qi("EP7","Processo","Estudo Conceitual",5,"Todos","FAST: Preenchimento do checklist (Estudo Conceitual)"),
+  qi("EP8","Processo","Estudo Conceitual",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Estudo Conceitual)"),
+  qi("EX1","Processo","Projeto Executivo",2,"Todos","EXE: Nomenclatura correta (sigla da disciplina no código do arquivo)"),
+  qi("EX2","Processo","Projeto Executivo",1,"Todos","EXE: Carimbo correto com assinatura do responsável técnico da disciplina"),
+  qi("EX3","Processo","Projeto Executivo",5,"Todos","EXE: Carimbo indicando revisão compatível com tabela de revisão e nomenclatura de arquivo"),
+  qi("EX4","Processo","Projeto Executivo",5,"Todos","EXE: Versões de projetos atualizadas — Página do cliente | ACC | FAST"),
+  qi("EX5","Processo","Projeto Executivo",3,"Todos","ACC: Documentos salvos — versão do Revit salva a cada revisão de projeto"),
+  qi("EX6","Processo","Projeto Executivo",2,"Todos","ACC: Registro de todo histórico do processo via ACC (antigo diário do processo)"),
+  qi("EX7","Processo","Projeto Executivo",5,"Todos","ART de projeto de cada disciplina salva no Página do cliente | ACC","Equivalente à RRT da arquitetura"),
+  qi("EX8","Processo","Projeto Executivo",5,"Todos","Lista Mestra salva na Página do cliente | ACC | FAST"),
+  qi("EX9","Processo","Projeto Executivo",3,"Todos","Memória de cálculo salva no ACC (cargas, queda de tensão, carga térmica, vazões, hidráulico de sprinkler)","Estrutura: ver o item ACC no bloco da própria disciplina",["EST"]),
+  qi("EX10","Processo","Projeto Executivo",3,"Todos","FAST: E-mail de entrega (Executivo)"),
+  qi("EX11","Processo","Projeto Executivo",5,"Todos","FAST: Preenchimento correto do checklist (Executivo)"),
+  qi("EX12","Processo","Projeto Executivo",3,"Todos","FAST: Justificativa de atraso / revisão / motivo / solicitante / tempo de revisão (Executivo)")
+];
+/* ----- PRODUTO geral (peso de bloco 2): Compatibilização + Documentação ----- */
+const INST_PROD_GERAL=[
+  qi("CP1","Produto","Compatibilização",5,"Todos","Problemas abertos pela arquitetura alterados para “em revisão” ou fechados no ACC (responsabilidade instalações)"),
+  qi("CP2","Produto","Compatibilização",5,"Todos","Problemas entre disciplinas criados e fechados no ACC (clash EST × ELE × HID × HVAC × INC)"),
+  qi("CP3","Produto","Compatibilização",5,"Todos","Projeto desenvolvido sobre a última revisão da arquitetura (vínculo / base atualizado)"),
+  qi("CP4","Produto","Compatibilização",4,"Todos","Elementos compatíveis com layout, forro, paginação e comunicação visual da arquitetura"),
+  qi("CP5","Produto","Compatibilização",4,"Todos","Interfaces com shopping / condomínio / concessionária indicadas (energia, água, esgoto, AC, sprinkler, dados)","Não se aplica à Estrutura",["EST"]),
+  qi("DOC1","Produto","Documentação",5,"Todos","Memorial descritivo na mesma revisão do projeto"),
+  qi("DOC2","Produto","Documentação",3,"Todos","Tabela de revisão com descrição de cada item alterado (não deve ser “conforme solicitado”)"),
+  qi("DOC3","Produto","Documentação",2,"Todos","Notas unificadas (observações, notas, notas gerais)"),
+  qi("DOC4","Produto","Documentação",5,"Todos","Legendas e simbologia corretas e preenchidas (padrão FAST / cliente)"),
+  qi("DOC5","Produto","Documentação",5,"Todos","Tabelas completas e preenchidas (quadros de cargas, equipamentos, luminárias, aço / concreto)"),
+  qi("DOC6","Produto","Documentação",4,"Todos","Tabelas e imagens sem sobreposição"),
+  qi("DOC7","Produto","Documentação",5,"Todos","Todas as pranchas elaboradas conforme escopo (estrutura, elétrica, dados/CFTV, hidrossanitário, HVAC/exaustão, incêndio, SPDA, gás)"),
+  qi("DOC8","Produto","Documentação",3,"Todos","Detalhes típicos, isométricos e cortes nos pontos de interferência (quando aplicável)"),
+  qi("DOC9","Produto","Documentação",2,"LOC","QR code — Tour virtual"),
+  qi("DOC10","Produto","Documentação",2,"LOC","QR code — Projeto")
+];
+/* ----- PRODUTO específico por disciplina (Projeto Executivo da disciplina) ----- */
+const INST_ESP={
+  HVAC:[
+    qi("HV1","Produto","Projeto Executivo HVAC",5,"Todos","HVAC: Cálculo de carga térmica coerente (condições externas, ocupação, iluminação, equipamentos, insolação)"),
+    qi("HV2","Produto","Projeto Executivo HVAC",5,"Todos","HVAC: Dimensionamento dos equipamentos coerente com a carga térmica calculada"),
+    qi("HV3","Produto","Projeto Executivo HVAC",5,"Todos","HVAC: Renovação de ar dimensionada conforme normas vigentes (NBR 16401)"),
+    qi("HV4","Produto","Projeto Executivo HVAC",4,"Todos","HVAC: Exaustão dimensionada conforme normas vigentes"),
+    qi("HV5","Produto","Projeto Executivo HVAC",3,"Todos","HVAC: Equipamentos de exaustão com pressão estática indicada"),
+    qi("HV6","Produto","Projeto Executivo HVAC",3,"Todos","HVAC: Equipamentos de renovação com filtragem correta indicada"),
+    qi("HV7","Produto","Projeto Executivo HVAC",5,"Todos","HVAC: Equipamentos com informações elétricas corretas (tensão, fases, frequência, potência, corrente)"),
+    qi("HV8","Produto","Projeto Executivo HVAC",4,"Todos","HVAC: Dimensionamento dos dutos coerente"),
+    qi("HV9","Produto","Projeto Executivo HVAC",3,"Todos","HVAC: Dimensionamento das grelhas e difusores coerente"),
+    qi("HV10","Produto","Projeto Executivo HVAC",3,"Todos","HVAC: Dimensionamento das venezianas coerente com as velocidades recomendadas"),
+    qi("HV11","Produto","Projeto Executivo HVAC",4,"Todos","HVAC: Dimensionamento das tubulações frigorígenas coerente"),
+    qi("HV12","Produto","Projeto Executivo HVAC",4,"Todos","HVAC: Dimensionamento das tubulações de água gelada coerente (quando aplicável)"),
+    qi("HV13","Produto","Projeto Executivo HVAC",3,"Todos","HVAC: Cortes com cotas")
+  ],
+  EST:[
+    qi("ES1","Produto","Projetos Estruturais",3,"Todos","ACC: Modelos de cálculo (TQS, Cype etc.) salvos no ACC"),
+    qi("ES2","Produto","Projetos Estruturais",2,"Todos","DOC: Normas atualizadas nas notas gerais"),
+    qi("ES3","Produto","Projetos Estruturais",4,"Todos","DOC: Notas especificam Classe de Agressividade Ambiental, características dos materiais, cobrimentos etc."),
+    qi("ES4","Produto","Projetos Estruturais",2,"Todos","DOC: [Concreto Armado] Plano de escoramento (sugestão)"),
+    qi("ES5","Produto","Projetos Estruturais",3,"Todos","DOC: [Metálicas] Nota de tratamento de superfície e legenda de simbologia de solda"),
+    qi("ES6","Produto","Projetos Estruturais",4,"Todos","DOC: [Fundação] Detalhes gerais executivos de estaca"),
+    qi("ES7","Produto","Projetos Estruturais",4,"Todos","DOC: [Fundação] Notas coerentes com o tipo de fundação especificada"),
+    qi("ES8","Produto","Projetos Estruturais",4,"Todos","DOC: Tabela de quantitativo preenchida corretamente"),
+    qi("ES9","Produto","Projetos Estruturais",5,"Todos","EXE: [Fundação] SPT da sondagem condizente com a solução de fundação (tipo, cota de assentamento, capacidade de carga)"),
+    qi("ES10","Produto","Projetos Estruturais",4,"Todos","EXE: Planta de cargas no projeto"),
+    qi("ES11","Produto","Projetos Estruturais",2,"Todos","EXE: Sem sobreposição de texto nas notas e tags do projeto"),
+    qi("ES12","Produto","Projetos Estruturais",5,"Todos","EXE: Memória de cálculo completa"),
+    qi("ES13","Produto","Projetos Estruturais",5,"Todos","EXE: Flechas e deformações verificadas segundo critérios de ELS"),
+    qi("ES14","Produto","Projetos Estruturais",5,"Todos","EXE: Elementos estruturais verificados no ELU"),
+    qi("ES15","Produto","Projetos Estruturais",5,"Todos","EXE: Vigas e pilares com armaduras mínimas verificadas"),
+    qi("ES16","Produto","Projetos Estruturais",5,"Todos","EXE: [Reforço] Ancoragens verificadas"),
+    qi("ES17","Produto","Projetos Estruturais",5,"Todos","EXE: [Prospecção] Laudo conclusivo e atende à demanda"),
+    qi("ES18","Produto","Projetos Estruturais",4,"Todos","EXE: Furos em vigas analisados e compatibilizados com instalações; legenda de furação na folha (quando aplicável)"),
+    qi("ES19","Produto","Projetos Estruturais",3,"Todos","EXE: [Alvenaria Estrutural] Juntas variáveis na modulação dos blocos"),
+    qi("ES20","Produto","Projetos Estruturais",2,"Todos","EXE: [Alvenaria Estrutural] Portas e janelas com dimensões modulares (final 1 ou 6)"),
+    qi("ES21","Produto","Projetos Estruturais",5,"Todos","EXE: [Alvenaria Estrutural] Esbeltez das paredes verificada; dimensão e armação dos contrafortes calculadas"),
+    qi("ES22","Produto","Projetos Estruturais",4,"Todos","EXE: [Alvenaria Estrutural] Armações mínimas e amarrações indiretas verificadas na modulação"),
+    qi("ES23","Produto","Projetos Estruturais",5,"Todos","EXE: Detalhamento de todos os elementos documentado (lajes, vigas, pilares, blocos, alvenaria estrutural, estacas etc.)")
+  ],
+  HID:[
+    qi("HD1","Produto","Instalações Hidráulicas",4,"Todos","HID: Verificação do memorial descritivo"),
+    qi("HD2","Produto","Instalações Hidráulicas",5,"Todos","HID: Dimensionamento da rede de água fria (por amostragem)"),
+    qi("HD3","Produto","Instalações Hidráulicas",5,"Todos","HID: Dimensionamento da rede de esgoto (por amostragem)"),
+    qi("HD4","Produto","Instalações Hidráulicas",4,"Todos","HID: Dimensionamento da rede de águas pluviais (por amostragem)"),
+    qi("HD5","Produto","Instalações Hidráulicas",4,"Todos","HID: Premissas de cálculo do reservatório de consumo"),
+    qi("HD6","Produto","Instalações Hidráulicas",3,"Todos","HID: Premissas de cálculo do reservatório de retardo"),
+    qi("HD7","Produto","Instalações Hidráulicas",5,"Todos","HID: Premissas de cálculo da reserva técnica de incêndio"),
+    qi("HD8","Produto","Instalações Hidráulicas",5,"Todos","HID: Premissas de cálculo de gás combustível"),
+    qi("HD9","Produto","Instalações Hidráulicas",4,"Todos","HID: Premissa adotada para o cálculo das bombas de recalque e pressurização")
+  ],
+  PPCI:[
+    qi("IN1","Produto","Prevenção e Combate a Incêndio",5,"Todos","INC: Premissas consideradas para a definição do sistema de PPCI"),
+    qi("IN2","Produto","Prevenção e Combate a Incêndio",5,"Todos","INC: Reserva técnica de PPCI"),
+    qi("IN3","Produto","Prevenção e Combate a Incêndio",5,"Todos","INC: Afastamentos máximos permitidos dos sistemas de segurança, conforme legislação local"),
+    qi("IN4","Produto","Prevenção e Combate a Incêndio",3,"Todos","INC: Cotas e cortes representando alturas e afastamentos máximos de SPK, hidrantes, iluminação e sinalização de emergência"),
+    qi("IN5","Produto","Prevenção e Combate a Incêndio",5,"Todos","INC: Premissa adotada para o cálculo das bombas de hidrantes e SPK"),
+    qi("IN6","Produto","Prevenção e Combate a Incêndio",4,"Todos","INC: Compatibilização dos bicos de SPK, iluminação e detecção com o forro definido em arquitetura")
+  ],
+  ELE:[
+    qi("EL1","Produto","Instalações Elétricas",5,"Todos","ELE: Projeto de entrada de energia (quando aplicável) e conformidade com o padrão da concessionária"),
+    qi("EL2","Produto","Instalações Elétricas",5,"Todos","ELE: Tensão do local (levantamento / caderno do shopping) coerente com quadros, diagramas e equipamentos"),
+    qi("EL3","Produto","Instalações Elétricas",5,"Todos","ELE: Demanda total e aplicação de fatores de demanda corretos"),
+    qi("EL4","Produto","Instalações Elétricas",4,"Todos","ELE: Balanceamento entre as cargas"),
+    qi("EL5","Produto","Instalações Elétricas",5,"Todos","ELE: Cabos — material, número de polos, capacidade de condução, queda de tensão e fatores de correção"),
+    qi("EL6","Produto","Instalações Elétricas",5,"Todos","ELE: Proteções — curto-circuito, DR, DPS e coordenação"),
+    qi("EL7","Produto","Instalações Elétricas",5,"Todos","ELE: Compatibilidade do disjuntor com o cabo"),
+    qi("EL8","Produto","Instalações Elétricas",4,"Todos","ELE: Seletividade dos disjuntores"),
+    qi("EL9","Produto","Instalações Elétricas",4,"Todos","ELE: Quadros — diagramas, dimensionamento de circuitos e identificação completa (disjuntor e cabo)"),
+    qi("EL10","Produto","Instalações Elétricas",5,"Todos","ELE: Equipamentos das demais disciplinas alimentados (HVAC, bombas, compressores)"),
+    qi("EL11","Produto","Instalações Elétricas",3,"Todos","ELE: Iluminação — iluminância e uniformidade (quando aplicável no escopo)"),
+    qi("EL12","Produto","Instalações Elétricas",4,"Todos","ELE: Aterramento, equipotencialização e SPDA (quando aplicável no escopo)"),
+    qi("EL13","Produto","Instalações Elétricas",3,"Todos","ELE: Infraestrutura geral — material, alturas de instalação, dimensões"),
+    qi("EL14","Produto","Instalações Elétricas",4,"Todos","ELE: Acesso e espaço de operação dos quadros e racks"),
+    qi("EL15","Produto","Instalações Elétricas",4,"Todos","ELE: Interferências das infraestruturas com outras redes"),
+    qi("EL16","Produto","Instalações Elétricas",3,"Todos","ELE: Apresentação dos quantitativos nas pranchas (quando aplicável no escopo)"),
+    qi("EL17","Produto","Instalações Elétricas",2,"Todos","ELE: Todos os ambientes nomeados")
+  ]
 };
-function genericCrit(did){
-  const norma=Q1_DISC[did]||"normas técnicas da disciplina";
-  return [
-    q(did+"-P1","Processo","Processo",1,"Todos","Documento entregue na revisão vigente e com nomenclatura padronizada"),
-    q(did+"-P2","Processo","Processo",1,"Todos","Entrega dentro do prazo definido ou com justificativa válida"),
-    q(did+"-P3","Processo","Processo",1,"Todos","Estrutura, status e diário do processo refletem a real situação da entrega"),
-    q(did+"-P4","Processo","Processo",1,"Todos","Documentos obrigatórios da etapa presentes (ART/RRT, memorial, lista de pranchas)"),
-    q(did+"-Q1","Produto","Produto",1,"Todos","Projeto representado conforme as normas técnicas da disciplina — "+norma),
-    q(did+"-Q2","Produto","Produto",1,"Todos","Compatibilização com as demais disciplinas (clashes registrados e resolvidos no ACC)"),
-    q(did+"-Q3","Produto","Produto",1,"Todos","Quantitativos e especificações coerentes com o projeto"),
-    q(did+"-Q4","Produto","Produto",1,"Todos","Pranchas completas e legíveis (cotas, escalas, legendas e níveis)")
-  ];
+/* referência de nomenclatura por contrato (instalações — trocar a sigla da disciplina) */
+const INST_REFS={
+  "Localiza":"LOC-CE-SN-MARACANAÚ-&lt;SIGLA&gt;-PE-FLH-100-IMP (sigla da disciplina no lugar de ARQ)",
+  "Zamp":"BKB_FC_SP_SHOP ECO VALLE LORENA_EX_&lt;SIGLA&gt;_001_…_R02",
+  "Santander":"001-3747-PITUBA-BA-EXE-&lt;SIGLA&gt;-0001-R00-202605-43213",
+  "Itaú":"6350-EL-E / 6350-HI-E / 6350-AC-E … (executivo) — padrão AQ trocado pela sigla da disciplina",
+  "C&A":"C&amp;A | Pato Branco Shopping | CEA-0000-SHPATOBRANCO-03 | Start de projeto"
+};
+function buildInst(did){
+  const esp=INST_ESP[did]||[];
+  return INST_PROC.concat(INST_PROD_GERAL).filter(c=>!(c.exceto&&c.exceto.indexOf(did)>=0)).concat(esp)
+    .map(c=>({id:did+"-"+c.lid, etapa:c.etapa, cat:c.cat, peso:c.peso, contrato:c.contrato, t:c.t, hint:c.hint||""}));
 }
 
-/* monta GRUPOS: ARQ usa a base da planilha; demais, a genérica */
-const GRUPOS = DISCIPLINAS.map(d=>({ id:d.id, nome:d.nome, crit:(d.id==="ARQ"?ARQ_CRIT:genericCrit(d.id)).map(c=>({...c})) }));
+/* monta GRUPOS: ARQ usa a base da planilha de arquitetura; as demais, instalações/estrutura */
+const GRUPOS = DISCIPLINAS.map(d=>({ id:d.id, nome:d.nome, crit:(d.id==="ARQ"?ARQ_CRIT:buildInst(d.id)).map(c=>({...c})) }));
 
 /* ================================================================
    MODELO LEGADO — auditorias criadas na versão anterior do app.
@@ -454,9 +582,9 @@ const fmt=n=>n.toFixed(2).replace('.',',');
 const band=n=>BANDS.find(b=>n>=b.min);
 
 /* ===== Perguntas editáveis (admin): snapshot + override ===== */
-function modelosSnapshot(){ const o={}; GRUPOS.forEach(g=>{ o[g.id]=g.crit.map(c=>({id:c.id,etapa:c.etapa,cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t})); }); return o; }
+function modelosSnapshot(){ const o={}; GRUPOS.forEach(g=>{ o[g.id]=g.crit.map(c=>({id:c.id,etapa:c.etapa,cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t,hint:c.hint||""})); }); return o; }
 const MODELOS_DEFAULT = modelosSnapshot();
-function cloneCrit(c){ return {id:c.id,etapa:(c.etapa==="Produto"?"Produto":"Processo"),cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t}; }
+function cloneCrit(c){ return {id:c.id,etapa:(c.etapa==="Produto"?"Produto":"Processo"),cat:c.cat||"",peso:+c.peso||0,contrato:c.contrato||"Todos",t:c.t,hint:c.hint||""}; }
 function applyModelosOverride(ov){
   GRUPOS.forEach(g=>{ g.crit=MODELOS_DEFAULT[g.id].map(cloneCrit); });
   if(ov){ GRUPOS.forEach(g=>{ const arr=ov[g.id]; if(Array.isArray(arr)&&arr.length) g.crit=arr.map(cloneCrit); }); }
@@ -705,11 +833,12 @@ function renderDisc(a){
 
   if(isNA(a,g.id)){ const n=document.createElement("div"); n.className="na-note"; n.textContent="Esta disciplina está marcada como “não se aplica” e não entra na média geral. Desmarque acima para avaliá-la."; host.appendChild(n); appendBack(host); return; }
 
-  /* referência de nomenclatura (só ARQ do modelo novo) */
-  if(!leg && g.id==="ARQ" && a.meta.contrato && ARQ_REFS[a.meta.contrato]){
-    const rb=document.createElement("div"); rb.className="ref-box";
-    rb.innerHTML=`<b>Nomenclatura correta — ${a.meta.contrato}:</b> <code>${ARQ_REFS[a.meta.contrato]}</code>`;
-    host.appendChild(rb);
+  /* referência de nomenclatura por contrato (modelo novo) */
+  if(!leg && a.meta.contrato){
+    const rtxt = g.id==="ARQ" ? ARQ_REFS[a.meta.contrato] : INST_REFS[a.meta.contrato];
+    if(rtxt){ const rb=document.createElement("div"); rb.className="ref-box";
+      rb.innerHTML=`<b>Nomenclatura correta — ${a.meta.contrato}:</b> <code>${rtxt}</code>`+(g.id==="ARQ"?"":` <span style="color:var(--muted)">· confirmar siglas com o padrão do cliente</span>`);
+      host.appendChild(rb); }
   }
 
   const vis=critsVis(a,g);
@@ -734,7 +863,7 @@ function renderDisc(a){
         (peso>0?`<span class="cbadge peso">peso ${peso}</span>`:`<span class="cbadge info">informativo</span>`)+
         (c.contrato&&c.contrato!=="Todos"?`<span class="cbadge contr">${CONTR_MAP[c.contrato]||c.contrato}</span>`:"")+
         `</div>`;
-      left=`<span class="ct">${c.t}</span>${badges}`;
+      left=`<span class="ct">${c.t}</span>${c.hint?`<div class="crit-hint">${c.hint}</div>`:""}${badges}`;
       ncExtra=`<div class="nc-extra"><textarea class="of-obs" placeholder="Descreva a não conformidade (opcional)">${x.obs||""}</textarea></div>`;
     }
     wrap.innerHTML=`
